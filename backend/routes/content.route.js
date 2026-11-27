@@ -7,9 +7,12 @@ import {
   getListDetails,
   getPopular,
   getRecommendations,
+  getRandomGenre,
   getTopPicks,
   getTrending,
+  getTitleDetails,
   getTitleThumbnails,
+  getTitleVideos,
   getTVShows,
   getWatchlist,
   removeFromContinueWatching,
@@ -23,12 +26,15 @@ const router = express.Router();
 
 router.get("/popular", getPopular);
 router.get("/trending", getTrending);
+router.get("/random-genre", requireAuth, getRandomGenre);
 router.get("/tv-shows", getTVShows);
 router.get("/list/:listId", getListDetails);
 router.get("/thumbnails/:mediaType/:tmdbId", getTitleThumbnails);
 
 router.get("/top-picks", requireAuth, getTopPicks);
 router.get("/recommendations/:mediaType/:tmdbId", requireAuth, getRecommendations);
+router.get("/details/:mediaType/:tmdbId", requireAuth, getTitleDetails);
+router.get("/videos/:mediaType/:tmdbId", requireAuth, getTitleVideos);
 
 router.get("/watchlist", requireAuth, getWatchlist);
 router.post("/watchlist", requireAuth, addToWatchlist);

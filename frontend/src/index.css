@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+.hero-bg{
+    background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.1)), url("/hero.png");
+}
+
+.hide-scrollbar {
+    scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.trending-rank {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 10;
+    color: transparent;
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 0.8;
+    -webkit-text-stroke: 2px rgb(255 255 255 / 90%);
+    text-shadow: 0 2px 8px rgb(0 0 0 / 90%);
+    pointer-events: none;
+}
+
+@media (max-width: 640px) {
+    .trending-rank {
+        font-size: 4rem;
+    }
+}

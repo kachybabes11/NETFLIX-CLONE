@@ -125,6 +125,50 @@ export async function getTrending(req, res, next) {
   }
 }
 
+export async function getRandomGenre(req, res, next) {
+  try {
+    const [movieGenres, tvGenres] = await Promise.all([
+      fetchFromTMDB("/genre/movie/list?language=en-US"),
+      fetchFromTMDB("/genre/tv/list?language=en-US")
+    ]);
+    const genres = [
+      ...movieGenres.genres.map((genre) => ({ ...genre, mediaType: "movie" })),
+      ...tvGenres.genres.map((genre) => ({ ...genre, mediaType: "tv" }))
+    ];
+
+    if (!genres.length) {
+      return res.status(502).json({
+        success: false,
+        message: "No genres were returned by TMDB."
+      });
+    }
+
+    const genre = genres[Math.floor(Math.random() * genres.length)];
+    const query = new URLSearchParams({
+      include_adult: "false",
+      language: "en-US",
+      page: "1",
+      sort_by: "popularity.desc",
+      with_genres: String(genre.id)
+    });
+    const titles = await fetchFromTMDB(
+      `/discover/${genre.mediaType}?${query}`
+    );
+
+    return res.status(200).json({
+      success: true,
+      genre: {
+        id: genre.id,
+        name: genre.name,
+        mediaType: genre.mediaType
+      },
+      results: titles.results
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function getTopPicks(req, res, next) {
   try {
     const params = getListQuery(req);
@@ -223,6 +267,25 @@ export async function getRecommendations(req, res, next) {
   }
 }
 
+export async function getTitleDetails(req, res, next) {
+  try {
+    const { mediaType, tmdbId } = req.params;
+    if (!MEDIA_TYPES.has(mediaType) || !isValidId(tmdbId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Provide a valid tmdbId and mediaType (movie or tv)."
+      });
+    }
+
+    const title = await fetchFromTMDB(
+      `/${mediaType}/${Number(tmdbId)}?language=en-US`
+    );
+    return res.status(200).json({ success: true, title });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function getTitleThumbnails(req, res, next) {
   try {
     const { mediaType, tmdbId } = req.params;
@@ -249,6 +312,28 @@ export async function getTitleThumbnails(req, res, next) {
       posters: images.posters.map((image) => toThumbnail(image, "w500")),
       backdrops: images.backdrops.map((image) => toThumbnail(image, "w780")),
       logos: images.logos.map((image) => toThumbnail(image, "w500"))
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getTitleVideos(req, res, next) {
+  try {
+    const { mediaType, tmdbId } = req.params;
+    if (!MEDIA_TYPES.has(mediaType) || !isValidId(tmdbId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Provide a valid tmdbId and mediaType (movie or tv)."
+      });
+    }
+
+    const videos = await fetchFromTMDB(
+      `/${mediaType}/${Number(tmdbId)}/videos?language=en-US`
+    );
+    return res.status(200).json({
+      success: true,
+      results: videos.results
     });
   } catch (error) {
     return next(error);
